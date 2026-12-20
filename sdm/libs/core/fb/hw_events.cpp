@@ -200,11 +200,11 @@ void* HWEvents::DisplayEventHandler() {
       pollfd &poll_fd = poll_fds_[event];
 
       if (event_list_.at(event) == HWEvent::EXIT) {
-        if ((poll_fd.revents & POLLIN) && (Sys::read_(poll_fd.fd, data, kMaxStringLength) > 0)) {
+        if ((static_cast<unsigned int>(poll_fd.revents) & POLLIN) && (Sys::read_(poll_fd.fd, data, kMaxStringLength) > 0)) {
           (this->*(event_data_list_[event]).event_parser)(data);
         }
       } else {
-        if ((poll_fd.revents & POLLPRI) &&
+        if ((static_cast<unsigned int>(poll_fd.revents) & POLLPRI) &&
                 (Sys::pread_(poll_fd.fd, data, kMaxStringLength, 0) > 0)) {
           (this->*(event_data_list_[event]).event_parser)(data);
         }

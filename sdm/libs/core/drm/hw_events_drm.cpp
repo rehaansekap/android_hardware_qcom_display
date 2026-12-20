@@ -356,12 +356,12 @@ void *HWEventsDRM::DisplayEventHandler() {
         case HWEvent::IDLE_NOTIFY:
         case HWEvent::IDLE_POWER_COLLAPSE:
         case HWEvent::HW_RECOVERY:
-          if (poll_fd.revents & (POLLIN | POLLPRI | POLLERR)) {
+          if (static_cast<unsigned int>(poll_fd.revents) & (POLLIN | POLLPRI | POLLERR)) {
             (this->*(event_data_list_[i]).event_parser)(nullptr);
           }
           break;
         case HWEvent::EXIT:
-          if ((poll_fd.revents & POLLIN) &&
+          if ((static_cast<unsigned int>(poll_fd.revents) & POLLIN) &&
               (Sys::read_(poll_fd.fd, data, kMaxStringLength) > 0)) {
             (this->*(event_data_list_[i]).event_parser)(data);
           }
@@ -370,7 +370,7 @@ void *HWEventsDRM::DisplayEventHandler() {
         case HWEvent::SHOW_BLANK_EVENT:
         case HWEvent::THERMAL_LEVEL:
         case HWEvent::PINGPONG_TIMEOUT:
-          if ((poll_fd.revents & POLLPRI) &&
+          if ((static_cast<unsigned int>(poll_fd.revents) & POLLPRI) &&
               (Sys::pread_(poll_fd.fd, data, kMaxStringLength, 0) > 0)) {
             (this->*(event_data_list_[i]).event_parser)(data);
           }
